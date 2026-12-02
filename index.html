@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ngữ pháp CX2 · Bài 8</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+/* VOICE: lớp học xưởng, rõ ràng, vui, chữ to dễ đọc khi chia sẻ màn hình
+   IDEA: bảng tiến độ treo ở chuyền sản xuất — học viên "báo cáo tiến độ" ôn tập của chính mình
+   PICTURE: bảng 7 ô tiến độ (mỗi trò chơi một ô) + câu báo cáo tiếng Trung tự cập nhật
+   COLOUR and TYPE: cam an toàn lao động, xanh công nhân, vàng nhãn cảnh báo; Be Vietnam Pro + Noto Sans SC
+   LAYOUT: dải cam đầu trang chứa bảng tiến độ, thanh tab, khu chơi một cột rộng */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#121417);--ink:light-dark(#1d232b,#eef0f3);--mut:light-dark(#5b6573,#a5adb8);
+--panel:light-dark(#f5f6f8,#1b1f25);--line:light-dark(#e1e5ea,#2c323b);
+--brand:light-dark(#e8590c,#c94c0a);--deep:light-dark(#1f3a93,#9db1ff);--tag:#ffd23f;
+--ok:light-dark(#1f9d55,#3ccf7d);--okbg:light-dark(#e3f6ea,#123322);--bad:light-dark(#d64545,#ff7b7b);--badbg:light-dark(#fbe9e9,#3a1717)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+.zh{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif}
+.nopy .py{display:none!important}
+.py{color:var(--mut);font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--tag);outline-offset:2px}
+.top{background:var(--brand);color:#fff;padding:clamp(20px,3vw,36px) max(5vw,16px) 24px}
+.top h1{margin:0 0 4px;font-size:clamp(26px,4vw,40px);line-height:1.1;text-wrap:balance}
+.top p{margin:0;opacity:.92}
+.board{margin-top:18px;background:rgba(0,0,0,.18);border-radius:14px;padding:14px}
+.slots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.slot{height:54px;border-radius:8px;background:rgba(255,255,255,.18);display:flex;align-items:flex-end;padding:4px 6px;font-size:12px;line-height:1.2;position:relative;overflow:hidden}
+.slot.on{background:var(--tag);color:#1d232b;font-weight:600}
+.report{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;margin-top:10px}
+.report .zh{font-size:22px;font-weight:700}
+.report .py{color:#fff;opacity:.85}
+.stamp{background:#fff;color:var(--brand);border-radius:6px;padding:1px 8px;font-weight:800;font-size:14px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px;padding:8px max(5vw,16px);align-items:center}
+.tab{border:0;background:none;padding:10px 14px;border-radius:999px;font-weight:600;min-height:44px}
+.tab.on{background:var(--deep);color:var(--bg)}
+.tools{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:8px 12px;min-height:40px;font-size:14px}
+.chip.on{border-color:var(--deep);color:var(--deep);font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+h2{font-size:26px;margin:8px 0 14px}
+h3{font-size:19px;margin:22px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.gcard{text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:16px;min-height:120px;display:flex;flex-direction:column;gap:6px}
+.gcard b{font-size:17px}.gcard small{color:var(--mut)}
+.gcard .best{margin-top:auto;font-size:13px;color:var(--ok);font-weight:600}
+.gcard:hover{border-color:var(--brand)}
+.teams{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px;padding:10px 12px;border-radius:12px;background:var(--panel)}
+.score{font-weight:800;padding:6px 12px;border-radius:10px;border:2px solid transparent}
+.score.cur{border-color:var(--brand)}
+.ghead{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px}
+.ghead span{color:var(--mut);margin-left:auto}
+.back{border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:8px 12px;min-height:44px}
+.turn{display:inline-block;margin-bottom:10px;padding:4px 12px;border-radius:999px;font-weight:700;background:var(--tag);color:#1d232b}
+.qbox{background:var(--panel);border-radius:16px;padding:22px;text-align:center;margin-bottom:14px}
+.qbox .big{font-size:clamp(40px,8vw,64px);font-weight:700;line-height:1.2}
+.qbox .sent{font-size:clamp(22px,4vw,30px);line-height:1.5}
+.blank{display:inline-block;min-width:2.6em;border-bottom:3px solid var(--brand);margin:0 4px}
+.qbox .hint{color:var(--mut);margin-top:6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:12px 14px;min-height:56px;display:flex;flex-direction:column;gap:2px}
+.opt .zh{font-size:20px}
+.opt:hover:not(:disabled){border-color:var(--deep)}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt:disabled{cursor:default}
+.fb{min-height:30px;margin-top:14px}
+.fbline{padding:12px 14px;border-radius:12px;background:var(--panel);display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.next{background:var(--brand);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-weight:700;min-height:48px;margin-top:12px}
+.spk{border:0;background:var(--deep);color:var(--bg);border-radius:999px;width:36px;height:36px;display:inline-grid;place-items:center;flex:none;vertical-align:middle}
+.spk.lg{width:72px;height:72px}
+.spk svg{width:55%;height:55%}
+.progress{height:26px;border-radius:8px;background:var(--line);overflow:hidden;margin:6px auto 12px;max-width:420px}
+.progress i{display:block;height:100%;background:var(--brand)}
+.arrow{font-size:48px;line-height:1;display:block;margin-bottom:6px;color:var(--brand)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.tile{border:2px solid var(--line);background:var(--bg);border-radius:12px;min-height:72px;padding:8px;font-size:16px}
+.tile.zh{font-size:24px}
+.tile.sel{border-color:var(--deep);background:var(--panel)}
+.tile.done{visibility:hidden}
+.tile.shake{animation:sh .35s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media(prefers-reduced-motion:reduce){.tile.shake{animation:none}}
+.ans,.pool{display:flex;flex-wrap:wrap;gap:8px;min-height:62px;padding:10px;border-radius:12px;justify-content:center}
+.ans{border:2px dashed var(--line);margin-bottom:10px}
+.tok{border:2px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 12px;font-size:22px;min-height:48px}
+.ans .tok{border-color:var(--deep)}
+.result{text-align:center;padding:24px;background:var(--panel);border-radius:16px}
+.result .big{font-size:48px;font-weight:800;color:var(--brand)}
+.vgroup{margin-bottom:8px}
+.vcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.vcard{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--panel);display:flex;flex-direction:column;gap:2px;text-align:left}
+.vcard .zh{font-size:30px;font-weight:700;line-height:1.2}
+.vcard .vi{font-weight:600}
+.vcard .note{font-size:13px;color:var(--mut)}
+.vcard .row{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.hidevi .vcard:not(.show) .vi,.hidevi .vcard:not(.show) .note{filter:blur(6px);user-select:none}
+.line{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.line .zh{font-size:20px}
+.line .who{font-weight:800;color:var(--brand);width:22px;flex:none;padding-top:4px}
+.line .vi{color:var(--ink)}
+.hidevs .line .vi{display:none}
+.gram{background:var(--panel);border-radius:14px;padding:4px 16px 10px;margin-bottom:12px}
+.gram h3{margin-top:14px}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details .ansbox{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.lead{color:var(--mut);margin-top:-6px}
+.warn{background:var(--badbg);border-radius:10px;padding:10px 14px;margin-bottom:12px;display:none}
+@media(max-width:600px){.bar{position:static}.slot{font-size:0;height:34px}.tools{margin-left:0}.tab{padding:8px 10px}}
+
+html{scroll-padding-top:72px}
+h4{font-size:15px;margin:18px 0 8px;color:var(--deep)}
+.mean{margin:0 0 4px;font-size:17px}
+.gram{padding:6px 18px 16px;margin-bottom:16px;scroll-margin-top:72px}
+.forms{display:grid;gap:8px}
+.form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.lab{display:inline-block;font-size:12px;font-weight:700;background:var(--tag);color:#1d232b;border-radius:6px;padding:1px 8px;margin-bottom:4px}
+.fm{font-weight:700;font-size:16px}
+.fm .zh,.fm b{color:var(--brand)}
+.exl{display:flex;gap:10px;align-items:flex-start}
+.exl .zh{font-size:19px}
+.exl .vi{font-size:15px}
+.tips{margin:4px 0;padding-left:20px}.tips li{margin:5px 0}
+.cmp{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.cbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.teach{background:var(--bg);border-left:4px solid var(--brand);border-radius:8px;padding:10px 12px;margin:14px 0 0}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.toc a{color:var(--deep);border:1px solid var(--line);border-radius:999px;padding:8px 14px;text-decoration:none;font-weight:600;font-size:14px}
+.dirs{display:flex;flex-wrap:wrap;gap:6px}
+.dchip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:3px 10px 3px 3px;font-size:14px}
+.dchip .spk{width:28px;height:28px}
+.dchip .zh{font-size:18px;font-weight:700}
+.big2{font-size:clamp(22px,4vw,30px)}
+.judge{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.judge .opt{align-items:center;min-width:140px;font-weight:700;font-size:18px}
+@media(max-width:600px){.form{grid-template-columns:minmax(0,1fr)}.gram{padding:4px 12px 12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Luyện ngữ pháp CX2 · Bài 8</h1>
+  <p>Ăn ca – Nhà ăn – Giờ nghỉ · 虽然……但是…… · Động từ + số lượng + 次</p>
+  <div class="board" aria-label="Bảng tiến độ luyện tập">
+    <div class="slots" id="slots"></div>
+    <div class="report"><span class="stamp" id="stamp">未完成</span><span class="zh" id="repzh"></span><span class="py" id="reppy"></span></div>
+  </div>
+</header>
+<nav class="bar">
+  <button class="tab" data-view="ly-thuyet">Lý thuyết</button>
+  <button class="tab" data-view="bai-tap">Bài tập</button>
+  <button class="tab" data-view="noi">Nói theo tình huống</button>
+  <div class="tools">
+    <button class="chip" id="pyBtn">Pinyin</button>
+    <button class="chip" id="rateBtn">Tốc độ đọc: chậm</button>
+  </div>
+</nav>
+<main id="main"></main>
+<script>
+window.CFG={
+key:"cx2b8g",lesson:"Bài 8",
+GRAM:[
+{short:"虽然……但是……",t:"Cấu trúc 1 · 虽然……但是…… (Mặc dù… nhưng…)",
+ mean:"Diễn tả nhượng bộ, tương phản: vế A là một sự thật, vế B lại trái với điều người nghe nghĩ sẽ xảy ra từ vế A.",
+ forms:[
+  ["Cơ bản","<b>虽然</b> + A，<b>但是</b> + B","虽然今天的饭菜很好吃，但是我吃得不多。","suīrán jīntiān de fàncài hěn hǎochī, dànshì wǒ chī de bù duō.","★ Mặc dù thức ăn rất ngon nhưng tôi ăn không nhiều."],
+  ["Vế sau có 还是 (vẫn)","<b>虽然</b> + A，<b>但是</b> + S + 还是 + V","虽然时间不够，但是大家还是吃上饭了。","suīrán shíjiān bú gòu, dànshì dàjiā háishi chī shàng fàn le.","★ Mặc dù thời gian không đủ, nhưng mọi người vẫn kịp ăn."],
+  ["虽然 đứng sau chủ ngữ","S + <b>虽然</b> + A，<b>但是</b> + B","我虽然很累，但是吃得很快。","wǒ suīrán hěn lèi, dànshì chī de hěn kuài.","Tôi tuy mệt nhưng ăn rất nhanh."],
+  ["Vế sau có 也","<b>虽然</b> + A，<b>但是</b> + S + 也 + V","虽然午休很短，但是大家也吃饱了。","suīrán wǔxiū hěn duǎn, dànshì dàjiā yě chī bǎo le.","Mặc dù nghỉ trưa ngắn nhưng mọi người cũng ăn no rồi."],
+  ["Khẩu ngữ: 但是 → 可是","<b>虽然</b> + A，<b>可是</b> + B","虽然人很多，可是排一下就到了。","suīrán rén hěn duō, kěshì pái yíxià jiù dào le.","Tuy đông người nhưng xếp hàng chút là tới."],
+  ["Lược 虽然 (giữ 但是)","A，<b>但是</b> + B","时间不够，但是大家都吃饱了。","shíjiān bú gòu, dànshì dàjiā dōu chī bǎo le.","Thời gian không đủ, nhưng mọi người đều ăn no."]],
+ notes:["Hai vế phải trái ý nhau. Sai về nghĩa: 虽然菜很好吃，但是我很喜欢吃 (ngon và thích là cùng ý).","虽然 luôn đi với 但是 / 可是, không đi với 所以. Sai: 虽然菜有点咸，所以我喝了很多水.","Thứ tự cố định: 虽然 ở vế trước, 但是 ở vế sau. Sai: 但是人很多，虽然我们还是去了.","Có thể lược 虽然 nhưng không lược 但是.","Hai vế cùng chủ ngữ thì 虽然 đứng trước hoặc sau chủ ngữ đều được: 虽然我很累 = 我虽然很累."],
+ cmp:{t:"Phân biệt 虽然……但是…… và 因为……所以……",items:[["因为……所以……: nguyên nhân – kết quả","因为人很多，所以要排队。","yīnwèi rén hěn duō, suǒyǐ yào páiduì.","Vì đông người nên phải xếp hàng."],["虽然……但是……: trái ý","虽然人很多，但是排一下就到了。","suīrán rén hěn duō, dànshì pái yíxià jiù dào le.","Tuy đông người nhưng xếp hàng chút là tới."]]},
+ teach:"Cho mỗi học viên nói một câu về nhà ăn hoặc giờ nghỉ ở công ty mình bằng 虽然……但是…… (ví dụ: 虽然食堂很远，但是菜很好吃). Các bạn khác nghe và nói lại bằng tiếng Việt."},
+{short:"Động từ + số lượng + 次",t:"Cấu trúc 2 · Bổ ngữ tần suất: Động từ + số lượng + 次",
+ mean:"次 là lượng từ đếm số lần của hành động: một lần, hai lần, mấy lần.",
+ forms:[
+  ["Không có tân ngữ","V + 了 + số + <b>次</b>","我们今天集合了两次。","wǒmen jīntiān jíhé le liǎng cì.","Hôm nay chúng tôi tập hợp hai lần."],
+  ["Tân ngữ là sự vật","V + 了 + số + <b>次</b> + O","我今天加了两次饭。","wǒ jīntiān jiā le liǎng cì fàn.","Hôm nay tôi thêm cơm hai lần."],
+  ["Tân ngữ là nơi chốn","V + 了 + số + <b>次</b> + nơi chốn","我今天去了两次食堂。","wǒ jīntiān qù le liǎng cì shítáng.","★ Hôm nay tôi đi nhà ăn hai lần."],
+  ["Nơi chốn đặt trước số lần (cũng đúng)","V + 了 + nơi chốn + số + <b>次</b>","我今天去了食堂两次。","wǒ jīntiān qù le shítáng liǎng cì.","Hôm nay tôi đi nhà ăn hai lần."],
+  ["Tân ngữ là người, đại từ","V + 了 + người + số + <b>次</b>","主管叫了我两次。","zhǔguǎn jiào le wǒ liǎng cì.","Quản lý gọi tôi hai lần."],
+  ["Lặp lại động từ","V + O + V + 了 + số + <b>次</b>","他打饭打了三次。","tā dǎfàn dǎ le sān cì.","★ Anh ấy lấy cơm ba lượt."],
+  ["Hỏi số lần","V + 了 + 几<b>次</b> (+ O)？","你今天去了几次食堂？","nǐ jīntiān qù le jǐ cì shítáng?","Hôm nay bạn đi nhà ăn mấy lần?"],
+  ["Tần suất đều đặn","每天 / 一天 + V + số + <b>次</b>","我们每天集合两次。","wǒmen měitiān jíhé liǎng cì.","Mỗi ngày chúng tôi tập hợp hai lần."],
+  ["Lần thứ mấy","第 + số + <b>次</b> + V","我第一次来这个食堂。","wǒ dì yī cì lái zhège shítáng.","Lần đầu tiên tôi đến nhà ăn này."]],
+ notes:["Hai lần nói 两次, không nói 二次. Một lần: 一次 (yí cì); nhưng lần thứ nhất: 第一次 (dì yī cì).","Tân ngữ là sự vật đặt sau 次: 加了两次饭, 刷了两次卡. Sai: 我刷了卡两次.","Tân ngữ là người, đại từ đặt trước số lần: 叫了我两次. Sai: 主管叫了两次我.","次 đứng sau động từ, không đứng trước. Sai: 他三次打饭了.","次 đếm số lần hành động; 个 đếm đồ vật: 加了两次饭 (thêm cơm 2 lần) khác 拿了两个盒饭 (lấy 2 hộp cơm)."],
+ cmp:{t:"Phân biệt 次 và 个",items:[["次: đếm số lần","我加了两次饭。","wǒ jiā le liǎng cì fàn.","Tôi thêm cơm hai lần."],["个: đếm đồ vật","我拿了两个盒饭。","wǒ ná le liǎng gè héfàn.","Tôi lấy hai hộp cơm."]]},
+ teach:"Hỏi vòng tròn: 你今天喝了几次水？/ 你今天去了几次食堂？ Học viên trả lời bằng câu đầy đủ, rồi hỏi tiếp bạn bên cạnh."}],
+
+JUDGE:[
+["虽然时间不够，但是大家还是吃上饭了。","suīrán shíjiān bú gòu, dànshì dàjiā háishi chī shàng fàn le.",1,"Đúng cặp 虽然 … 但是, có thêm 还是 ở vế sau."],
+["虽然菜有点咸，所以我喝了很多水。","suīrán cài yǒudiǎn xián, suǒyǐ wǒ hē le hěn duō shuǐ.",0,"虽然 đi với 但是. Muốn nói nguyên nhân – kết quả thì dùng 因为菜有点咸，所以我喝了很多水。"],
+["我虽然很累，但是吃得很快。","wǒ suīrán hěn lèi, dànshì chī de hěn kuài.",1,"虽然 có thể đứng sau chủ ngữ 我."],
+["但是食堂人很多，虽然我们还是去了。","dànshì shítáng rén hěn duō, suīrán wǒmen háishi qù le.",0,"Sai thứ tự. Đúng: 虽然食堂人很多，但是我们还是去了。"],
+["虽然人很多，可是排一下就到了。","suīrán rén hěn duō, kěshì pái yíxià jiù dào le.",1,"可是 thay được cho 但是 trong khẩu ngữ."],
+["因为人很多，但是要排队。","yīnwèi rén hěn duō, dànshì yào páiduì.",0,"因为 đi với 所以. Đúng: 因为人很多，所以要排队。"],
+["时间不够，但是大家都吃饱了。","shíjiān bú gòu, dànshì dàjiā dōu chī bǎo le.",1,"Có thể lược 虽然, giữ 但是."],
+["我今天去了两次食堂。","wǒ jīntiān qù le liǎng cì shítáng.",1,"Động từ + 了 + 两次 + nơi chốn."],
+["我今天去了食堂两次。","wǒ jīntiān qù le shítáng liǎng cì.",1,"Nơi chốn có thể đặt trước số lần."],
+["我今天去了二次食堂。","wǒ jīntiān qù le èr cì shítáng.",0,"Đếm số lần dùng 两次. Đúng: 我今天去了两次食堂。"],
+["他打饭打了三次。","tā dǎfàn dǎ le sān cì.",1,"Lặp lại động từ: 打饭 + 打了三次."],
+["他三次打饭了。","tā sān cì dǎfàn le.",0,"次 đứng sau động từ. Đúng: 他打了三次饭。 / 他打饭打了三次。"],
+["我刷了卡两次。","wǒ shuā le kǎ liǎng cì.",0,"Tân ngữ sự vật đặt sau 次. Đúng: 我刷了两次卡。 / 我刷卡刷了两次。"],
+["主管叫了两次我。","zhǔguǎn jiào le liǎng cì wǒ.",0,"Tân ngữ là người đặt trước số lần. Đúng: 主管叫了我两次。"],
+["主管叫了我两次。","zhǔguǎn jiào le wǒ liǎng cì.",1,"Đúng: V + 了 + người + số lần."],
+["我们每天集合两次。","wǒmen měitiān jíhé liǎng cì.",1,"Tần suất: 每天 + V + số lần."],
+["我第一次来这个食堂。","wǒ dì yī cì lái zhège shítáng.",1,"第一次: lần đầu tiên."],
+["你今天加了几次饭？","nǐ jīntiān jiā le jǐ cì fàn?",1,"Hỏi số lần dùng 几次."]],
+
+FILL:[
+["＿＿今天人很多，但是排一下就到了。","虽然",["所以","因为","还是"],"suīrán jīntiān rén hěn duō, dànshì pái yíxià jiù dào le.","Hôm nay đông người nhưng xếp hàng một chút là tới."],
+["虽然时间不够，＿＿大家还是吃上饭了。","但是",["所以","虽然","因为"],"suīrán shíjiān bú gòu, dànshì dàjiā háishi chī shàng fàn le.","Mặc dù thời gian không đủ, nhưng mọi người vẫn kịp ăn."],
+["虽然菜有点咸，但是我＿＿吃完了。","还是",["所以","虽然","两次"],"suīrán cài yǒudiǎn xián, dànshì wǒ háishi chī wán le.","Mặc dù món hơi mặn nhưng tôi vẫn ăn hết."],
+["＿＿人很多，所以要排队。","因为",["虽然","但是","还是"],"yīnwèi rén hěn duō, suǒyǐ yào páiduì.","Vì đông người nên phải xếp hàng.","所以 đi với 因为."],
+["虽然人很多，＿＿排一下就到了。","可是",["所以","因为","虽然"],"suīrán rén hěn duō, kěshì pái yíxià jiù dào le.","Tuy đông người nhưng xếp hàng chút là tới."],
+["虽然今天很累，＿＿下午还要赶进度。","但是",["所以","因为","虽然"],"suīrán jīntiān hěn lèi, dànshì xiàwǔ hái yào gǎn jìndù.","Mặc dù hôm nay mệt nhưng chiều còn phải chạy tiến độ."],
+["我今天去了两＿＿食堂。","次",["个","了","得"],"wǒ jīntiān qù le liǎng cì shítáng.","Hôm nay tôi đi nhà ăn hai lần."],
+["他打饭打了三＿＿。","次",["个","得","了"],"tā dǎfàn dǎ le sān cì.","Anh ấy lấy cơm ba lượt."],
+["我今天加了＿＿次饭。","两",["二","几个","了"],"wǒ jīntiān jiā le liǎng cì fàn.","Hôm nay tôi thêm cơm hai lần.","Hai lần nói 两次, không nói 二次."],
+["你今天去了＿＿次食堂？","几",["什么","多","个"],"nǐ jīntiān qù le jǐ cì shítáng?","Hôm nay bạn đi nhà ăn mấy lần?"],
+["我刷卡＿＿了两次。","刷",["打","去","加"],"wǒ shuākǎ shuā le liǎng cì.","Tôi quẹt thẻ hai lần."],
+["主管叫了我两＿＿。","次",["个","了","得"],"zhǔguǎn jiào le wǒ liǎng cì.","Quản lý gọi tôi hai lần."],
+["我拿了两＿＿盒饭。","个",["次","了","得"],"wǒ ná le liǎng gè héfàn.","Tôi lấy hai hộp cơm.","Đếm đồ vật dùng 个, đếm số lần dùng 次."],
+["我＿＿一次来这个食堂。","第",["两","几","次"],"wǒ dì yī cì lái zhège shítáng.","Lần đầu tiên tôi đến nhà ăn này."],
+["我们每天集合两＿＿。","次",["个","了","得"],"wǒmen měitiān jíhé liǎng cì.","Mỗi ngày chúng tôi tập hợp hai lần."],
+["我排队排＿＿两次。","了",["得","着","次"],"wǒ páiduì pái le liǎng cì.","Tôi xếp hàng hai lần."],
+["我吃饭吃＿＿很快。","得",["了","次","着"],"wǒ chīfàn chī de hěn kuài.","Tôi ăn cơm rất nhanh.","Ôn 得 của Bài 7."]],
+PY:{"虽然":"suīrán","但是":"dànshì","可是":"kěshì","所以":"suǒyǐ","因为":"yīnwèi","还是":"háishi","次":"cì","个":"gè","了":"le","得":"de","着":"zhe","两":"liǎng","二":"èr","几个":"jǐ gè","几":"jǐ","什么":"shénme","多":"duō","刷":"shuā","打":"dǎ","去":"qù","加":"jiā","两次":"liǎng cì","第":"dì"},
+
+ORDER:[
+[["虽然","时间不够，","但是","大家","还是","吃上饭了"],"suīrán shíjiān bú gòu, dànshì dàjiā háishi chī shàng fàn le.","Mặc dù thời gian không đủ, nhưng mọi người vẫn kịp ăn."],
+[["虽然","今天的饭菜","很好吃，","但是","我","吃得","不多"],"suīrán jīntiān de fàncài hěn hǎochī, dànshì wǒ chī de bù duō.","Mặc dù thức ăn hôm nay rất ngon nhưng tôi ăn không nhiều."],
+[["虽然","菜","有点咸，","但是","我","还是","吃完了"],"suīrán cài yǒudiǎn xián, dànshì wǒ háishi chī wán le.","Mặc dù món hơi mặn nhưng tôi vẫn ăn hết."],
+[["因为","人很多，","所以","要","排队"],"yīnwèi rén hěn duō, suǒyǐ yào páiduì.","Vì đông người nên phải xếp hàng."],
+[["我","今天","去了","两次","食堂"],"wǒ jīntiān qù le liǎng cì shítáng.","Hôm nay tôi đi nhà ăn hai lần."],
+[["他","打饭","打了","三次"],"tā dǎfàn dǎ le sān cì.","Anh ấy lấy cơm ba lượt."],
+[["你","今天","加了","几次","饭"],"nǐ jīntiān jiā le jǐ cì fàn?","Hôm nay bạn thêm cơm mấy lần?"],
+[["主管","叫了","我","两次"],"zhǔguǎn jiào le wǒ liǎng cì.","Quản lý gọi tôi hai lần."],
+[["我","第一次","来","这个","食堂"],"wǒ dì yī cì lái zhège shítáng.","Lần đầu tiên tôi đến nhà ăn này."],
+[["我们","每天","集合","两次"],"wǒmen měitiān jíhé liǎng cì.","Mỗi ngày chúng tôi tập hợp hai lần."]],
+
+CHOICE:[
+{vi:"Vì đông người nên phải xếp hàng.",c:["因为人很多，所以要排队。","yīnwèi rén hěn duō, suǒyǐ yào páiduì."],w:[["虽然人很多，所以要排队。","suīrán rén hěn duō, suǒyǐ yào páiduì."],["因为人很多，但是要排队。","yīnwèi rén hěn duō, dànshì yào páiduì."]],why:"Nguyên nhân – kết quả: 因为……所以……"},
+{vi:"Tuy đông người nhưng xếp hàng chút là tới.",c:["虽然人很多，但是排一下就到了。","suīrán rén hěn duō, dànshì pái yíxià jiù dào le."],w:[["因为人很多，所以排一下就到了。","yīnwèi rén hěn duō, suǒyǐ pái yíxià jiù dào le."],["但是人很多，虽然排一下就到了。","dànshì rén hěn duō, suīrán pái yíxià jiù dào le."]],why:"Trái ý: 虽然 ở vế trước, 但是 ở vế sau."},
+{vi:"Tôi tuy mệt nhưng ăn rất nhanh.",c:["我虽然很累，但是吃得很快。","wǒ suīrán hěn lèi, dànshì chī de hěn kuài."],w:[["我虽然很累，所以吃得很快。","wǒ suīrán hěn lèi, suǒyǐ chī de hěn kuài."],["我但是很累，虽然吃得很快。","wǒ dànshì hěn lèi, suīrán chī de hěn kuài."]],why:"虽然 có thể đứng sau chủ ngữ, vế sau vẫn dùng 但是."},
+{vi:"Quản lý gọi tôi hai lần.",c:["主管叫了我两次。","zhǔguǎn jiào le wǒ liǎng cì."],w:[["主管叫了两次我。","zhǔguǎn jiào le liǎng cì wǒ."],["主管叫了我二次。","zhǔguǎn jiào le wǒ èr cì."]],why:"Tân ngữ là người đặt trước số lần; hai lần là 两次."},
+{vi:"Tôi lấy hai hộp cơm.",c:["我拿了两个盒饭。","wǒ ná le liǎng gè héfàn."],w:[["我拿了两次盒饭。","wǒ ná le liǎng cì héfàn."],["我拿了二个盒饭。","wǒ ná le èr gè héfàn."]],why:"Đếm đồ vật dùng 个. 拿了两次盒饭 nghĩa là lấy cơm hộp hai lần."},
+{vi:"Lần đầu tiên tôi đến nhà ăn này.",c:["我第一次来这个食堂。","wǒ dì yī cì lái zhège shítáng."],w:[["我一次第来这个食堂。","wǒ yí cì dì lái zhège shítáng."],["我来这个食堂第一。","wǒ lái zhège shítáng dì yī."]],why:"第 + số + 次 + V."},
+{vi:"Mỗi ngày chúng tôi tập hợp hai lần.",c:["我们每天集合两次。","wǒmen měitiān jíhé liǎng cì."],w:[["我们每天集合两个。","wǒmen měitiān jíhé liǎng gè."],["我们每天集合二次。","wǒmen měitiān jíhé èr cì."]],why:"Đếm số lần dùng 两次."},
+{vi:"Hỏi: hôm nay bạn quẹt thẻ mấy lần?",c:["你今天刷了几次卡？","nǐ jīntiān shuā le jǐ cì kǎ?"],w:[["你今天刷了卡几次？","nǐ jīntiān shuā le kǎ jǐ cì?"],["你今天刷了几个卡？","nǐ jīntiān shuā le jǐ gè kǎ?"]],why:"Tân ngữ sự vật đặt sau 几次. 几个卡 là mấy cái thẻ."},
+{vi:"Hôm nay tôi thêm cơm hai lần.",c:["我今天加了两次饭。","wǒ jīntiān jiā le liǎng cì fàn."],w:[["我今天加了饭两次。","wǒ jīntiān jiā le fàn liǎng cì."],["我今天两次加了饭。","wǒ jīntiān liǎng cì jiā le fàn."]],why:"V + 了 + số + 次 + sự vật."}],
+
+SAY:[
+["Nhà ăn hôm nay rất đông, nhưng đồ ăn khá ngon.","虽然今天食堂人很多，但是菜挺好吃的。","suīrán jīntiān shítáng rén hěn duō, dànshì cài tǐng hǎochī de."],
+["Nghỉ trưa chỉ có 20 phút, nhưng mọi người đều ăn no.","虽然午休只有二十分钟，但是大家都吃饱了。","suīrán wǔxiū zhǐ yǒu èrshí fēnzhōng, dànshì dàjiā dōu chī bǎo le."],
+["Món hơi cay, nhưng bạn vẫn ăn hết.","虽然菜有点辣，但是我还是吃完了。","suīrán cài yǒudiǎn là, dànshì wǒ háishi chī wán le."],
+["Hôm nay mệt, nhưng chiều vẫn phải chạy tiến độ.","虽然今天很累，但是下午还要赶进度。","suīrán jīntiān hěn lèi, dànshì xiàwǔ hái yào gǎn jìndù."],
+["Giải thích: vì đông người nên phải xếp hàng.","因为人很多，所以要排队。","yīnwèi rén hěn duō, suǒyǐ yào páiduì."],
+["Trả lời: hôm nay bạn đi nhà ăn mấy lần? (2 lần)","我今天去了两次食堂。","wǒ jīntiān qù le liǎng cì shítáng."],
+["Bạn rất đói, đã thêm cơm 2 lần.","我很饿，我加了两次饭。","wǒ hěn è, wǒ jiā le liǎng cì fàn."],
+["Máy quẹt thẻ bị lỗi, bạn phải quẹt 2 lần.","我刷卡刷了两次。","wǒ shuākǎ shuā le liǎng cì."],
+["Quản lý gọi bạn 2 lần.","主管叫了我两次。","zhǔguǎn jiào le wǒ liǎng cì."],
+["Lần đầu tiên bạn ăn ở nhà ăn này.","我第一次来这个食堂吃饭。","wǒ dì yī cì lái zhège shítáng chīfàn."],
+["Hỏi bạn cùng tổ: hôm nay đã xếp hàng mấy lần?","你今天排了几次队？","nǐ jīntiān pái le jǐ cì duì?"]]
+};
+CFG.HALF=[
+{a:["虽然今天的饭菜很好吃，","suīrán jīntiān de fàncài hěn hǎochī,"],c:["但是我吃得不多。","dànshì wǒ chī de bù duō."],w:[["但是我很喜欢吃。","dànshì wǒ hěn xǐhuan chī."],["所以我吃得不多。","suǒyǐ wǒ chī de bù duō."]],vi:"Mặc dù thức ăn hôm nay rất ngon nhưng tôi ăn không nhiều."},
+{a:["虽然时间不够，","suīrán shíjiān bú gòu,"],c:["但是大家还是吃上饭了。","dànshì dàjiā háishi chī shàng fàn le."],w:[["但是时间很多。","dànshì shíjiān hěn duō."],["所以大家吃上饭了。","suǒyǐ dàjiā chī shàng fàn le."]],vi:"Mặc dù thời gian không đủ nhưng mọi người vẫn kịp ăn."},
+{a:["虽然食堂人有点多，","suīrán shítáng rén yǒudiǎn duō,"],c:["但是排一下就到了。","dànshì pái yíxià jiù dào le."],w:[["但是人很少。","dànshì rén hěn shǎo."],["所以排一下就到了。","suǒyǐ pái yíxià jiù dào le."]],vi:"Mặc dù nhà ăn hơi đông nhưng xếp hàng một chút là tới."},
+{a:["虽然午休只有二十分钟，","suīrán wǔxiū zhǐ yǒu èrshí fēnzhōng,"],c:["但是大家都吃饱了。","dànshì dàjiā dōu chī bǎo le."],w:[["但是休息时间太短了。","dànshì xiūxi shíjiān tài duǎn le."],["所以大家都吃饱了。","suǒyǐ dàjiā dōu chī bǎo le."]],vi:"Mặc dù nghỉ trưa chỉ có 20 phút nhưng mọi người đều ăn no."},
+{a:["虽然菜有点咸，","suīrán cài yǒudiǎn xián,"],c:["但是我还是吃完了。","dànshì wǒ háishi chī wán le."],w:[["但是菜很咸。","dànshì cài hěn xián."],["虽然我还是吃完了。","suīrán wǒ háishi chī wán le."]],vi:"Mặc dù món hơi mặn nhưng tôi vẫn ăn hết."},
+{a:["虽然今天很累，","suīrán jīntiān hěn lèi,"],c:["但是下午还要赶进度。","dànshì xiàwǔ hái yào gǎn jìndù."],w:[["但是我有点累。","dànshì wǒ yǒudiǎn lèi."],["所以下午还要赶进度。","suǒyǐ xiàwǔ hái yào gǎn jìndù."]],vi:"Mặc dù hôm nay mệt nhưng chiều còn phải chạy tiến độ."},
+{a:["虽然要排队，","suīrán yào páiduì,"],c:["但是食堂的菜挺好吃的。","dànshì shítáng de cài tǐng hǎochī de."],w:[["但是人有点多。","dànshì rén yǒudiǎn duō."],["所以食堂的菜挺好吃的。","suǒyǐ shítáng de cài tǐng hǎochī de."]],vi:"Mặc dù phải xếp hàng nhưng đồ ăn ở nhà ăn khá ngon."},
+{a:["虽然我吃饱了，","suīrán wǒ chī bǎo le,"],c:["但是还想喝一点饮料。","dànshì hái xiǎng hē yìdiǎn yǐnliào."],w:[["但是我还很饿。","dànshì wǒ hái hěn è."],["所以还想喝一点饮料。","suǒyǐ hái xiǎng hē yìdiǎn yǐnliào."]],vi:"Mặc dù tôi ăn no rồi nhưng vẫn muốn uống chút đồ uống."}];
+CFG.games=[
+{id:"judge",type:"judge",name:"Đúng hay sai",desc:"Nhận ra lỗi với 虽然…但是 và 次, xem cách sửa."},
+{id:"fill",type:"fill",name:"Điền từ",desc:"虽然 / 但是 / 因为 / 次 / 个 / 两 / 第…"},
+{id:"half",type:"custom",name:"Ghép vế 虽然…但是",desc:"Chọn vế sau phù hợp cho vế 虽然.",make:H=>H.shuf(CFG.HALF).map(h=>{const full=h.a[0]+h.c[0];return{
+  prompt:`<div class="hint" style="margin:0 0 8px">Chọn vế sau phù hợp</div><div class="sent zh">${H.esc(h.a[0])} <span class="blank"></span></div><div class="py">${H.esc(h.a[1])}</div>`,
+  opts:[{html:H.zhpy(h.c[0],h.c[1]),ok:true},...h.w.map(w=>({html:H.zhpy(w[0],w[1])}))],
+  after:`${H.spk(full)}<div>${H.zhpy(full,h.a[1]+' '+h.c[1])}<div>${H.esc(h.vi)}</div></div>`,sayAfter:full}})},
+{id:"choice",type:"choice",name:"Chọn câu đúng",desc:"Phân biệt 虽然/因为, 次/个, vị trí tân ngữ."},
+{id:"order",type:"order",name:"Sắp xếp câu",desc:"Xếp cụm từ thành câu đúng."},
+{id:"ci",type:"custom",name:"Đếm số lần với 次",desc:"Đọc tình huống, chọn câu có 次 đặt đúng chỗ.",make:H=>{
+ const A=[["去","食堂","qù","shítáng","đi nhà ăn"],["打","饭","dǎ","fàn","lấy cơm"],["刷","卡","shuā","kǎ","quẹt thẻ"],["加","饭","jiā","fàn","thêm cơm"],["排","队","pái","duì","xếp hàng"],["打","汤","dǎ","tāng","múc canh"]];
+ const N=[["一","yí",1],["两","liǎng",2],["三","sān",3]];
+ return H.shuf(A.flatMap(a=>N.map(n=>[a,n]))).slice(0,8).map(([a,n],k)=>{
+  if(k%4===3){const c=`你今天${a[0]}了几次${a[1]}？`,cp=`nǐ jīntiān ${a[2]} le jǐ cì ${a[3]}?`;
+   return{prompt:`<div class="hint" style="margin:0 0 8px">Hỏi bạn cùng tổ</div><div class="sent">Hôm nay bạn ${H.esc(a[4])} mấy lần?</div>`,
+   opts:[{html:H.zhpy(c,cp),ok:true},{html:H.zhpy(`你今天${a[0]}了几${a[1]}次？`,`nǐ jīntiān ${a[2]} le jǐ ${a[3]} cì?`)},{html:H.zhpy(`你今天几次${a[0]}了${a[1]}？`,`nǐ jīntiān jǐ cì ${a[2]} le ${a[3]}?`)}],
+   after:`${H.spk(c)}${H.zhpy(c,cp)}<span>V + 了 + 几次 + tân ngữ.</span>`,sayAfter:c}}
+  const c=`我今天${a[0]}了${n[0]}次${a[1]}。`,cp=`wǒ jīntiān ${a[2]} le ${n[1]} cì ${a[3]}.`;
+  const w1=[`我今天${a[0]}了次${n[0]}${a[1]}。`,`wǒ jīntiān ${a[2]} le cì ${n[1]} ${a[3]}.`];
+  const w2=n[2]===2?[`我今天${a[0]}了二次${a[1]}。`,`wǒ jīntiān ${a[2]} le èr cì ${a[3]}.`]:[`我今天${a[0]}${n[0]}次了${a[1]}。`,`wǒ jīntiān ${a[2]} ${n[1]} cì le ${a[3]}.`];
+  return{prompt:`<div class="hint" style="margin:0 0 8px">Tình huống</div><div class="sent">Hôm nay tôi ${H.esc(a[4])} ${n[2]} lần.</div>`,
+   opts:[{html:H.zhpy(c,cp),ok:true},{html:H.zhpy(w1[0],w1[1])},{html:H.zhpy(w2[0],w2[1])}],
+   after:`${H.spk(c)}${H.zhpy(c,cp)}<span>Số + 次 đứng sau động từ (và 了), trước tân ngữ${n[2]===2?'; hai lần là 两次':''}.</span>`,sayAfter:c}})}}];
+
+</script>
+<script>
+{
+const C=window.CFG;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let store={};try{store=JSON.parse(localStorage.getItem(C.key)||'{}')||{}}catch(e){}
+store.done=store.done||{};
+const save=()=>{try{localStorage.setItem(C.key,JSON.stringify(store))}catch(e){}};
+const st={py:store.py!==false,team:false,A:0,B:0,turn:'A',slow:store.slow!==false};
+
+const hasTTS='speechSynthesis' in window;let zhVoice=null;
+const pickVoice=()=>{try{const vs=speechSynthesis.getVoices();zhVoice=vs.find(v=>/zh[-_]CN/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null}catch(e){}};
+if(hasTTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+const mkU=t=>{const u=new SpeechSynthesisUtterance(t);u.lang='zh-CN';if(zhVoice)u.voice=zhVoice;u.rate=st.slow?0.75:1;return u};
+function say(t){if(!hasTTS)return;try{speechSynthesis.cancel();speechSynthesis.speak(mkU(t))}catch(e){}}
+const ICON='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>';
+const spk=(t,lg)=>`<button class="spk${lg?' lg':''}" data-say="${esc(t)}" aria-label="Nghe">${ICON}</button>`;
+const zhpy=(z,p)=>`<span class="zh">${esc(z)}</span><span class="py">${esc(p)}</span>`;
+const H={esc,shuf,spk,zhpy,say};
+
+/* bảng tiến độ */
+const GAMES=C.games;
+const NUM=[["一","yī"],["二","èr"],["三","sān"],["四","sì"],["五","wǔ"],["六","liù"],["七","qī"],["八","bā"],["九","jiǔ"]];
+function board(){
+  const ok=g=>(store.done[g.id]||0)>=0.7;
+  $('#slots').style.gridTemplateColumns=`repeat(${GAMES.length},minmax(0,1fr))`;
+  $('#slots').innerHTML=GAMES.map(g=>`<div class="slot${ok(g)?' on':''}" title="${esc(g.name)}">${esc(g.name)}</div>`).join('');
+  const n=GAMES.filter(ok).length,ten=Math.max(1,Math.round(n/GAMES.length*10));let z,p,s;
+  if(n===0){z="还没开始。";p="hái méi kāishǐ.";s="未完成"}
+  else if(n===GAMES.length){z="全部完成了！";p="quánbù wánchéng le!";s="完成"}
+  else{const t=Math.min(ten,9);z=`已经完成${NUM[t-1][0]}成了。`;p=`yǐjīng wánchéng ${NUM[t-1][1]} chéng le.`;s="进行中"}
+  $('#stamp').textContent=s;$('#repzh').textContent=z;$('#reppy').textContent=p;
+}
+
+/* khung bài tập */
+const teamBar=()=>`<div class="teams"><button class="chip${st.team?' on':''}" id="teamBtn">Chơi theo 2 đội: ${st.team?'bật':'tắt'}</button>${st.team?`<span class="score${st.turn==='A'?' cur':''}">Đội A: ${st.A}</span><span class="score${st.turn==='B'?' cur':''}">Đội B: ${st.B}</span><button class="chip" id="resetBtn">Đặt lại điểm</button>`:'<small class="lead" style="margin:0">Bật khi chơi trên lớp: hai đội trả lời luân phiên, máy tự cộng điểm.</small>'}</div>`;
+const head=(title,info)=>`<div class="ghead"><button class="back" data-act="home">← Chọn bài khác</button><b>${esc(title)}</b><span>${info}</span></div>${st.team?`<div class="turn">Lượt: Đội ${st.turn}</div>`:''}`;
+function point(ok){if(!st.team)return;if(ok)st[st.turn]++;st.turn=st.turn==='A'?'B':'A'}
+function bindTeam(){const t=$('#teamBtn');if(t)t.onclick=()=>{st.team=!st.team;st.A=st.B=0;st.turn='A';$('.teams').outerHTML=teamBar();bindTeam()};const r=$('#resetBtn');if(r)r.onclick=()=>{st.A=st.B=0;st.turn='A';$('.teams').outerHTML=teamBar();bindTeam()}}
+function finish(id,score,n,again){
+  const r=score/n;store.done[id]=Math.max(store.done[id]||0,r);save();board();
+  const msg=r>=0.9?"Xuất sắc! 太棒了！":r>=0.7?"Đạt rồi! 很好！":"Cố thêm một lượt nhé! 加油！";
+  $('#stage').innerHTML=`${teamBar()}<div class="result"><div class="big">${score}/${n}</div><p><b>${msg}</b></p>${st.team?`<p>Đội A: ${st.A} điểm · Đội B: ${st.B} điểm</p>`:''}<button class="next" data-act="again">Làm lại</button> <button class="back" data-act="home">Chọn bài khác</button></div>`;
+  $('#stage').querySelector('[data-act=again]').onclick=again;bindTeam();
+}
+function runMCQ(g){
+  const judge=g.type==='judge',qs=MAKE[g.type](g);let i=0,score=0;
+  const show=()=>{
+    const q=qs[i],opts=judge?q.opts:shuf(q.opts);let done=false;
+    $('#stage').innerHTML=head(g.name,`Câu ${i+1}/${qs.length} · Đúng ${score}`)+`<div class="qbox">${q.prompt}</div><div class="${judge?'judge':'opts'}">${opts.map((o,k)=>`<button class="opt" data-k="${k}">${o.html}</button>`).join('')}</div><div class="fb" id="fb"></div>`;
+    $('#stage').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(done)return;done=true;const o=opts[+b.dataset.k];
+      $('#stage').querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(opts[+x.dataset.k].ok)x.classList.add('right')});
+      if(!o.ok)b.classList.add('wrong');else score++;point(o.ok);
+      $('#fb').innerHTML=`<div class="fbline"><b style="color:var(--${o.ok?'ok':'bad'})">${o.ok?'Đúng rồi!':'Chưa đúng.'}</b>${q.after||''}</div><button class="next" id="nx">${i+1<qs.length?'Câu tiếp →':'Xem kết quả'}</button>`;
+      if(q.sayAfter)say(q.sayAfter);
+      $('#nx').onclick=()=>{i++;i<qs.length?show():finish(g.id,score,qs.length,()=>runMCQ(g))};$('#nx').focus();
+    });
+    if(q.auto)say(q.auto);
+  };
+  show();
+}
+const MAKE={
+ judge:()=>shuf(C.JUDGE).slice(0,10).map(j=>({
+  prompt:`<div class="hint" style="margin:0 0 8px">Câu này đúng hay sai?</div><div class="big2 zh">${esc(j[0])}</div><div class="py">${esc(j[1])}</div><div style="margin-top:8px">${spk(j[0])}</div>`,
+  opts:[{html:'Đúng ✓',ok:j[2]===1},{html:'Sai ✗',ok:j[2]===0}],after:`<span>${esc(j[3])}</span>`})),
+ fill:()=>shuf(C.FILL).slice(0,10).map(f=>{const full=f[0].replace('＿＿',f[1]);return{
+  prompt:`<div class="sent zh">${esc(f[0]).replace('＿＿','<span class="blank"></span>')}</div><div class="hint">${esc(f[4])}</div>`,
+  opts:[{html:zhpy(f[1],C.PY[f[1]]||''),ok:true},...f[2].map(o=>({html:zhpy(o,C.PY[o]||'')}))],after:`${spk(full)}${zhpy(full,f[3])}${f[5]?`<span>${esc(f[5])}</span>`:''}`,sayAfter:full}}),
+ choice:()=>shuf(C.CHOICE).slice(0,8).map(c=>({
+  prompt:`<div class="hint" style="margin:0 0 8px">Nói câu này bằng tiếng Trung thế nào?</div><div class="sent">${esc(c.vi)}</div>`,
+  opts:[{html:zhpy(c.c[0],c.c[1]),ok:true},...c.w.map(w=>({html:zhpy(w[0],w[1])}))],
+  after:`${spk(c.c[0])}${zhpy(c.c[0],c.c[1])}<span>${esc(c.why)}</span>`,sayAfter:c.c[0]})),
+ custom:g=>g.make(H)
+};
+function runOrder(g){
+  const qs=shuf(C.ORDER).slice(0,6);let i=0,score=0;
+  const show=()=>{
+    const q=qs[i];let pool=shuf(q[0].map(t=>({t})));
+    while(pool.map(x=>x.t).join('')===q[0].join(''))pool=shuf(pool);
+    let ans=[],done=false;
+    const draw=()=>{
+      $('#stage').innerHTML=head(g.name,`Câu ${i+1}/${qs.length} · Đúng ${score}`)+`<div class="qbox"><div class="sent">${esc(q[2])}</div><div class="hint">Bấm các cụm từ theo đúng thứ tự</div></div><div class="ans">${ans.map((x,j)=>`<button class="tok zh" data-a="${j}">${esc(x.t)}</button>`).join('')}</div><div class="pool">${pool.map((x,j)=>`<button class="tok zh" data-p="${j}">${esc(x.t)}</button>`).join('')}</div><div class="fb" id="fb">${ans.length===q[0].length&&!done?'<button class="next" id="ck">Kiểm tra</button>':''}</div>`;
+      $('#stage').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{if(done)return;ans.push(pool.splice(+b.dataset.p,1)[0]);draw()});
+      $('#stage').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(done)return;pool.push(ans.splice(+b.dataset.a,1)[0]);draw()});
+      const ck=$('#ck');if(ck)ck.onclick=()=>{
+        done=true;const ok=ans.map(x=>x.t).join('')===q[0].join('');if(ok)score++;point(ok);
+        const full=q[0].join('')+(q[1].trim().endsWith('?')?'？':'。');
+        $('#fb').innerHTML=`<div class="fbline"><b style="color:var(--${ok?'ok':'bad'})">${ok?'Đúng rồi!':'Chưa đúng. Câu đúng là:'}</b>${spk(full)}${zhpy(full,q[1])}</div><button class="next" id="nx">${i+1<qs.length?'Câu tiếp →':'Xem kết quả'}</button>`;
+        say(full);$('#nx').onclick=()=>{i++;i<qs.length?show():finish(g.id,score,qs.length,()=>runOrder(g))};
+      };
+    };
+    draw();
+  };
+  show();
+}
+const start=g=>g.type==='order'?runOrder(g):runMCQ(g);
+
+/* các trang */
+function home(){
+  $('#stage').innerHTML=teamBar()+`<div class="grid">${GAMES.map(g=>{const b=store.done[g.id];return`<button class="gcard" data-g="${g.id}"><b>${esc(g.name)}</b><small>${esc(g.desc)}</small>${b?`<span class="best">${b>=0.7?'Đã đạt':'Đã làm'} · tốt nhất ${Math.round(b*100)}%</span>`:''}</button>`}).join('')}</div>`;
+  $('#stage').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{start(GAMES.find(g=>g.id===b.dataset.g));window.scrollTo({top:$('main').offsetTop-60,behavior:'smooth'})});
+  bindTeam();
+}
+const ex=e=>`<div class="exl">${spk(e[0])}<div><div class="zh">${esc(e[0])}</div><div class="py">${esc(e[1])}</div><div class="vi">${esc(e[2])}</div></div></div>`;
+const thy=(g,k)=>`<section class="gram" id="ct${k+1}"><h3>${esc(g.t)}</h3><p class="mean">${esc(g.mean)}</p>
+<h4>Công thức và ví dụ</h4><div class="forms">${g.forms.map(f=>`<div class="form"><div class="fl"><span class="lab">${esc(f[0])}</span><div class="fm">${f[1]}</div></div>${ex(f.slice(2))}</div>`).join('')}</div>
+${g.dirs?`<h4>Phương hướng hay dùng</h4><div class="dirs">${g.dirs.map(d=>`<span class="dchip">${spk(d[0])}<span class="zh">${esc(d[0])}</span><span class="py">${esc(d[1])}</span><span>${esc(d[2])}</span></span>`).join('')}</div>`:''}
+<h4>Lưu ý và lỗi hay gặp</h4><ul class="tips">${g.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>
+${g.cmp?`<h4>${esc(g.cmp.t)}</h4><div class="cmp">${g.cmp.items.map(c=>`<div class="cbox"><span class="lab">${esc(c[0])}</span>${ex(c.slice(1))}</div>`).join('')}</div>`:''}
+${g.teach?`<p class="teach"><b>Vận dụng:</b> ${esc(g.teach)}</p>`:''}</section>`;
+const VIEWS={
+ "ly-thuyet":()=>`<h2>Lý thuyết ngữ pháp ${esc(C.lesson)}</h2><p class="lead">Ví dụ đánh dấu ★ lấy từ slide, các ví dụ khác dùng từ vựng trong bài. Bấm loa để nghe.</p><div class="toc">${C.GRAM.map((g,k)=>`<a href="#ly-thuyet" data-jump="ct${k+1}">${esc(g.short)}</a>`).join('')}</div>${C.GRAM.map(thy).join('')}<button class="next" data-goto="bai-tap">Làm bài tập →</button>`,
+ "bai-tap":()=>`<h2>Bài tập ngữ pháp</h2><p class="lead">Mỗi bài đạt từ 70% trở lên sẽ tô vàng một ô trên bảng tiến độ.</p><div class="warn" id="ttsWarn">Trình duyệt này chưa có giọng đọc tiếng Trung. Hãy mở trang bằng Chrome hoặc Edge để nghe được.</div><div id="stage"></div>`,
+ "noi":()=>`<h2>Nói theo tình huống</h2><p class="lead">Học viên tự nói câu tiếng Trung trước, rồi mới mở gợi ý. Trên lớp: gọi lần lượt từng bạn, mỗi bạn một tình huống.</p>${C.SAY.map((s,k)=>`<details><summary>${k+1}. ${esc(s[0])}</summary><div class="ansbox">Gợi ý: ${spk(s[1])} ${zhpy(s[1],s[2])}</div></details>`).join('')}`};
+function route(){
+  let v=location.hash.slice(1);if(!VIEWS[v])v="ly-thuyet";
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.view===v));
+  $('#main').innerHTML=VIEWS[v]();
+  if(v==="bai-tap"){home();if(!hasTTS||(speechSynthesis.getVoices().length&&!zhVoice))$('#ttsWarn').style.display='block'}
+  const g=$('[data-goto]');if(g)g.onclick=()=>{location.hash=g.dataset.goto};
+  document.querySelectorAll('[data-jump]').forEach(a=>a.onclick=e=>{e.preventDefault();const t=document.getElementById(a.dataset.jump);if(t)t.scrollIntoView({behavior:'smooth'})});
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{if(location.hash.slice(1)===t.dataset.view)route();else location.hash=t.dataset.view});
+window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{const s=e.target.closest('[data-say]');if(s){e.stopPropagation();say(s.dataset.say)}const h=e.target.closest('[data-act=home]');if(h)home()},true);
+const pyBtn=$('#pyBtn'),rateBtn=$('#rateBtn');
+const syncTools=()=>{document.body.classList.toggle('nopy',!st.py);pyBtn.textContent='Pinyin: '+(st.py?'bật':'tắt');pyBtn.classList.toggle('on',st.py);rateBtn.textContent='Tốc độ đọc: '+(st.slow?'chậm':'bình thường')};
+pyBtn.onclick=()=>{st.py=!st.py;store.py=st.py;save();syncTools()};
+rateBtn.onclick=()=>{st.slow=!st.slow;store.slow=st.slow;save();syncTools();say('你好')};
+syncTools();board();route();
+}
+
+</script>
+</body>
+</html>
